@@ -21,6 +21,7 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.events.MenuOptionClicked;
+import net.runelite.api.events.ScriptPostFired;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.widgets.Widget;
@@ -77,6 +78,9 @@ public class LockboxCaseOpeningPlugin extends Plugin
 	@Inject
 	private InventoryCoverOverlay coverOverlay;
 
+	@Inject
+	private CollectionLogDelay collectionLogDelay;
+
 	// Only touched on the client thread.
 	private final List<Widget> hiddenPopups = new ArrayList<>();
 
@@ -131,6 +135,11 @@ public class LockboxCaseOpeningPlugin extends Plugin
 		{
 			controller.close();
 			restorePopups();
+			if (client.getGameState() == GameState.LOGGED_IN)
+			{
+				collectionLogDelay.beforeRender(System.nanoTime());
+			}
+			collectionLogDelay.reset();
 		});
 		unregisterMouseListener();
 		overlayManager.remove(unboxOverlay);
@@ -199,6 +208,7 @@ public class LockboxCaseOpeningPlugin extends Plugin
 	@Subscribe
 	public void onBeforeRender(BeforeRender event)
 	{
+		collectionLogDelay.beforeRender(System.nanoTime());
 		if (controller.isActive())
 		{
 			hidePopups();
@@ -206,6 +216,15 @@ public class LockboxCaseOpeningPlugin extends Plugin
 		else
 		{
 			restorePopups();
+		}
+	}
+
+	@Subscribe
+	public void onScriptPostFired(ScriptPostFired event)
+	{
+		if (event.getScriptId() == CollectionLogDelay.NOTIFICATION_DISPLAY_INIT)
+		{
+			collectionLogDelay.notificationStarted(System.nanoTime());
 		}
 	}
 
@@ -262,6 +281,7 @@ public class LockboxCaseOpeningPlugin extends Plugin
 		if (endsSession(state))
 		{
 			controller.close();
+			collectionLogDelay.reset();
 			unregisterMouseListener();
 		}
 		boolean loggedIn = state == GameState.LOGGED_IN;
