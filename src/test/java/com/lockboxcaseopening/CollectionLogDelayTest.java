@@ -6,7 +6,6 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.runelite.api.Client;
-import net.runelite.api.events.SoundEffectPlayed;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.VarClientID;
@@ -53,7 +52,6 @@ public class CollectionLogDelayTest
 		AtomicBoolean hidden = new AtomicBoolean();
 		AtomicInteger timerPauses = new AtomicInteger();
 		AtomicInteger popupRestarts = new AtomicInteger();
-		AtomicInteger sounds = new AtomicInteger();
 		Widget widget = (Widget) Proxy.newProxyInstance(Widget.class.getClassLoader(), new Class<?>[]{Widget.class},
 			(proxy, method, args) ->
 			{
@@ -87,9 +85,6 @@ public class CollectionLogDelayTest
 					case "runScript":
 						popupRestarts.incrementAndGet();
 						break;
-					case "playSoundEffect":
-						sounds.incrementAndGet();
-						break;
 				}
 				return null;
 			});
@@ -97,21 +92,15 @@ public class CollectionLogDelayTest
 		CollectionLogDelay delay = new CollectionLogDelay(client, controller, new LockboxCaseOpeningConfig() {});
 		controller.openClicked(Map.of(DropTable.LOCKBOX_ID, 1), 0, 6, 4);
 		delay.notificationStarted(SECOND);
-		SoundEffectPlayed sound = new SoundEffectPlayed(null);
-		sound.setSoundId(10224);
-		delay.soundPlayed(sound, SECOND);
 		controller.inventoryChanged(Map.of(ItemID.OATHPLATE_HELM, 1), SECOND);
 		delay.beforeRender(SECOND);
-		assertTrue(sound.isConsumed());
 		assertTrue(hidden.get());
 		assertEquals(1, timerPauses.get());
 		assertEquals(0, popupRestarts.get());
-		assertEquals(0, sounds.get());
 
 		delay.beforeRender(7 * SECOND);
 		delay.beforeRender(8 * SECOND);
 		assertFalse(hidden.get());
 		assertEquals(1, popupRestarts.get());
-		assertEquals(1, sounds.get());
 	}
 }

@@ -49,7 +49,7 @@ public interface LockboxCaseOpeningConfig extends Config
 	@ConfigItem(
 		keyName = "delayCollectionLog",
 		name = "Delay collection log alert",
-		description = "Hold the Oathplate collection log popup and rare-drop sound until the reel reveals the item",
+		description = "Hold the Oathplate collection log popup until the reel reveals the item",
 		position = 4
 	)
 	default boolean delayCollectionLog()

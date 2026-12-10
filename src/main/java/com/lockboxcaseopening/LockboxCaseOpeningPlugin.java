@@ -19,7 +19,6 @@ import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.events.ScriptPostFired;
-import net.runelite.api.events.SoundEffectPlayed;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.widgets.Widget;
@@ -171,12 +170,6 @@ public class LockboxCaseOpeningPlugin extends Plugin
 		{
 			collectionLogDelay.notificationStarted(System.nanoTime());
 		}
-	}
-
-	@Subscribe
-	public void onSoundEffectPlayed(SoundEffectPlayed event)
-	{
-		collectionLogDelay.soundPlayed(event, System.nanoTime());
 	}
 
 	private void hidePopups()

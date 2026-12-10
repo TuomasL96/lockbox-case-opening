@@ -6,7 +6,6 @@ import java.util.Objects;
 import java.util.Set;
 import javax.inject.Inject;
 import net.runelite.api.Client;
-import net.runelite.api.events.SoundEffectPlayed;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.VarClientID;
@@ -18,8 +17,6 @@ final class CollectionLogDelay
 {
 	// The native notification initializer, which starts the popup's opening timer.
 	static final int NOTIFICATION_DISPLAY_INIT = 3343;
-	// yama_unique_loot, the deeper cue for Oathplate and the soulflame horn.
-	private static final int OATHPLATE_SOUND = 10224;
 	private static final String TITLE = "Collection log";
 	private static final String NEW_ITEM = "New item: ";
 	private static final Map<Integer, String> OATHPLATE_NAMES = Map.of(
@@ -46,7 +43,6 @@ final class CollectionLogDelay
 	private String popupText;
 	private int popupColour;
 	private boolean popupPaused;
-	private ReelAnimation soundReel;
 	private boolean replaying;
 
 	@Inject
@@ -76,17 +72,6 @@ final class CollectionLogDelay
 		}
 	}
 
-	void soundPlayed(SoundEffectPlayed event, long now)
-	{
-		ReelAnimation reel = controller.animation();
-		if (!replaying && !event.isConsumed() && event.getSource() == null
-			&& event.getSoundId() == OATHPLATE_SOUND && shouldHold(reel, now))
-		{
-			event.consume();
-			soundReel = reel;
-		}
-	}
-
 	void beforeRender(long now)
 	{
 		if (popupReel != null)
@@ -104,10 +89,6 @@ final class CollectionLogDelay
 				releasePopup(samePopup);
 			}
 		}
-		if (soundReel != null && !shouldHold(soundReel, now))
-		{
-			releaseSound();
-		}
 	}
 
 	void reset()
@@ -115,7 +96,6 @@ final class CollectionLogDelay
 		restoreWidgets();
 		popupReel = null;
 		popupPaused = false;
-		soundReel = null;
 	}
 
 	private void pausePopup()
@@ -184,20 +164,6 @@ final class CollectionLogDelay
 			{
 				replaying = false;
 			}
-		}
-	}
-
-	private void releaseSound()
-	{
-		soundReel = null;
-		replaying = true;
-		try
-		{
-			client.playSoundEffect(OATHPLATE_SOUND);
-		}
-		finally
-		{
-			replaying = false;
 		}
 	}
 
